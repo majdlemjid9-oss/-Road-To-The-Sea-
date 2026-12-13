@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site check</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:20px;background:#d6ebe8;color:#0e3940}
+h1{font-size:24px;margin:0 0 4px}p{margin:6px 0}
+ul{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+li{background:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;word-break:break-all}
+b.ok{color:#15803d}b.bad{color:#b91c1c}b.wait{color:#8a6d00}
+.note{font-size:14px;color:#476c70}
+a{color:#c92a50}
+</style></head>
+<body>
+<h1>Site check</h1>
+<p class="note">This page tests that every file of the game is on the site. Send me a screenshot of it.</p>
+<ul id="list"></ul>
+<p><a href="./">Open the game</a></p>
+<script src="config.js"></script>
+<script>
+var list=document.getElementById('list');
+function row(label){var li=document.createElement('li'),s=document.createElement('span'),r=document.createElement('b');s.textContent=label;r.textContent='checking...';r.className='wait';li.appendChild(s);li.appendChild(r);list.appendChild(li);return function(ok,msg){r.textContent=msg||(ok?'OK':'MISSING');r.className=ok?'ok':'bad';};}
+function exists(url){return fetch(url,{cache:'no-store'}).then(function(r){return r.ok;}).catch(function(){return false;});}
+function plays(url){return new Promise(function(res){var a=new Audio();var t=setTimeout(function(){res('slow');},8000);a.addEventListener('loadedmetadata',function(){clearTimeout(t);res(Math.round(a.duration)+' s, plays');});a.addEventListener('error',function(){clearTimeout(t);res(false);});a.preload='metadata';a.src=url;});}
+var done=row('index.html (the game)');
+fetch('index.html',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+  var fresh=t.indexOf('config.js')>-1;done(fresh,fresh?'OK, new full-screen version':'OLD VERSION, upload the new index.html');
+}).catch(function(){done(false);});
+var cfg=row('config.js (her name, note, photo list)');
+cfg(!!window.RTS_CONFIG,window.RTS_CONFIG?'OK':'MISSING');
+[1,2,3].forEach(function(n){
+  var r=row('radio/song'+n+'.mp3');
+  plays('radio/song'+n+'.mp3').then(function(v){
+    if(v)return r(true,'OK, '+v);
+    return plays('song'+n+'.mp3').then(function(v2){r(!!v2,v2?'OK in the main folder, '+v2:'MISSING');});
+  });
+});
+var photos=(window.RTS_CONFIG&&window.RTS_CONFIG.photos)||[];
+if(!photos.length){var pr=row('photos listed in config.js');pr(false,'NONE LISTED (photos: [ ] is empty)');}
+photos.forEach(function(p){var r=row(p),im=new Image();im.onload=function(){r(true,'OK, '+im.naturalWidth+' x '+im.naturalHeight);};im.onerror=function(){r(false);};im.src=p;});
+</script>
+</body></html>
