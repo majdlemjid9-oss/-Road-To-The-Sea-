@@ -36,5 +36,15 @@ window.RTS_CONFIG = {
     "photo16.jpg",
     "photo17.jpg",
     "photo18.jpg"
+  ],
+
+  // Photos for stage 2, the mountain ride. If this list is empty, stage 2 uses the photos above.
+  photos2: [
+    "ride-photo1.jpg",
+    "ride-photo2.jpg",
+    "ride-photo3.jpg",
+    "ride-photo4.jpg",
+    "ride-photo5.jpg",
+    "ride-photo6.jpg"
   ]
 };
